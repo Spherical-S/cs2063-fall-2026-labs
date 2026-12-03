@@ -15,7 +15,7 @@ For this week's lab we will be trying something a little different.  Instead of 
 
 3. NFC Tag Quiz Game
   * Take an existing game structure and enhance it be adding NFC support to read tags to start the game and write tags for others to use 
-  * Lab details can be found [here](NFCQuizLab/README.md)
+  * Lab details can be found [here](NfcQuizLab/README.md)
   * **NOTE:** This one is not available to be completed at home as the tags will be in class to be used for testing and verification
 
 Have a look at the options to see which one interests you the most to try.  You must pick at least one; feel free to try more than one if you woulkd like.  Complete what you can in the lab time.  The ability to finish them or not in that time goes a long way to determine any changes needed.
