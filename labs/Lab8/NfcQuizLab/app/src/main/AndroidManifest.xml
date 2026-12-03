@@ -3,6 +3,8 @@
 
     <!-- TODO 1
           Declare the NFC permission and optional NFC hardware feature (<uses-feature>) -->
+    <uses-permission android:name="android.permission.NFC"/>
+    <uses-feature android:name="android.hardware.nfc"/>
 
     <application
         android:allowBackup="true"
@@ -35,6 +37,12 @@
                   Add an <intent-filter> for android.nfc.action.NDEF_DISCOVERED
                   with category DEFAULT and <data> matching scheme="cs2063" and host="nfcquiz"
                   so the app only launches when a cs2063://nfcquiz tag is scanned -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="cs2063" android:host="nfcquiz"/>
+
+            </intent-filter>
         </activity-alias>
 
     </application>

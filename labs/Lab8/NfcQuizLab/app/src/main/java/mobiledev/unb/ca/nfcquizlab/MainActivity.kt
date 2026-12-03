@@ -10,10 +10,12 @@ import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import mobiledev.unb.ca.nfcquizlab.models.QuizCategory
 import mobiledev.unb.ca.nfcquizlab.models.QuizDifficulty
 import mobiledev.unb.ca.nfcquizlab.ui.NfcStatus
@@ -23,6 +25,7 @@ import mobiledev.unb.ca.nfcquizlab.ui.QuizViewModel
 class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
     private var nfcAdapter: NfcAdapter? = null
     private val viewModel: QuizViewModel by viewModels()
+    private val TAG = "MainActivity"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +33,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
         // TODO 2
         //  Initialize nfcAdapter
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this)
 
         // Handles cold-start launch when a tag is tapped while the app is closed
         handleLaunchIntent(intent)
@@ -52,7 +56,15 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         //  1. Determine the current NfcStatus (UNSUPPORTED, DISABLED, or ENABLED)
         //  based on nfcAdapter and nfcAdapter?.isEnabled
         //  2. Call viewModel.updateNfcStatus(status)
-        val status = NfcStatus.UNSUPPORTED  // Default UNSUPPORTED; this value needs to be updated (see step 1)
+        var status = NfcStatus.UNSUPPORTED  // Default UNSUPPORTED; this value needs to be updated (see step 1)
+        if (nfcAdapter != null) {
+            status = if (nfcAdapter?.isEnabled == true) {
+                NfcStatus.ENABLED
+            } else {
+                NfcStatus.DISABLED
+            }
+        }
+
         viewModel.updateNfcStatus(status)
 
         // TODO 3
@@ -60,6 +72,16 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         //  using in the following for function parameter values:
         //    - Pass in `this` as Activity and ReaderCallback
         //    - For the flags use a combination of NFC_A, NFC_B, NFC_F, and NFC_V.
+        if (status == NfcStatus.ENABLED) {
+            nfcAdapter?.enableReaderMode(
+                this,
+                this,
+                NfcAdapter.FLAG_READER_NFC_A
+                        or NfcAdapter.FLAG_READER_NFC_B
+                        or NfcAdapter.FLAG_READER_NFC_F
+                        or NfcAdapter.FLAG_READER_NFC_V,
+                null)
+        }
     }
 
 
@@ -68,6 +90,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
 
         // TODO 3
         //  Disable NFC Reader Mode so the NFC controller is released when backgrounded
+        nfcAdapter?.disableReaderMode(this)
     }
 
     /**
@@ -98,6 +121,16 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         //     HINT: Use Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU for type-safe getParcelableArrayExtra
         //  3. Grab the first NdefMessage, extract the Uri from its first record (.toUri()),
         //     and pass it to parseAndLoadUri(uri)
+        if(intent?.action!= NfcAdapter.ACTION_NDEF_DISCOVERED){
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            @Suppress("DEPRECATION")
+            val messages = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES,
+                NdefMessage::class.java)
+            val firstMsg = messages?.firstOrNull()?.records?.firstOrNull()?.toUri()
+            parseAndLoadUri(firstMsg)
+        }
     }
 
     /**
@@ -113,6 +146,16 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         //    HINT: Look in the order of `ndef.cachedNdefMessage` -> `ndef.ndefMessage` -> return (not found)
         //  4. Extract the Uri from the first NdefRecord (`records.firstOrNull()?.toUri()`)
         //  5. Switch back to the main thread via `runOnUiThread { parseAndLoadUri(uri) }`
+        val tag = Ndef.get(tag) ?: return
+        try {
+            tag.use { ndef ->
+                val message = ndef.cachedNdefMessage ?: ndef.ndefMessage ?: return
+                val uri = message.records.firstOrNull()?.toUri() ?: return
+                runOnUiThread { parseAndLoadUri(uri) }
+            }
+        } catch (e: Exception) {
+            Log.d(TAG, "Error reading tag")
+        }
     }
 
     /**
@@ -156,7 +199,30 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         //        - Get an instance of the NdefFomatable object (NdefFormatable.get(Tag))
         //        - Connect to the tag, call `format(message)` and report the update using `notifyWriteResult(true, ...)`
         //     - Catch exceptions and call `notifyWriteResult(false, ...)`
-        notifyWriteResult(false, "TODO 6: Tag writing not yet implemented.")
+        val uriRecord = NdefRecord.createUri(uriString)
+        val aarRecord = NdefRecord.createApplicationRecord(packageName)
+        val message = NdefMessage(arrayOf(uriRecord, aarRecord))
+        try {
+            val ndefTag = Ndef.get(tag)
+            if (ndefTag != null) {
+                if (ndefTag.isWritable && ndefTag.maxSize >= message.toByteArray().size) {
+                    ndefTag.connect()
+                    ndefTag.writeNdefMessage(message)
+                    notifyWriteResult(true, "Tag written")
+                }
+            } else {
+                val ndefFormat = NdefFormatable.get(tag)
+                if (ndefFormat != null) {
+                    ndefFormat.connect()
+                    ndefFormat.format(message)
+                    notifyWriteResult(true, "Tag written")
+                } else {
+                    notifyWriteResult(false, "Tag not found")
+                }
+            }
+        } catch (e: Exception) {
+            notifyWriteResult(false, "Error writing tag")
+        }
     }
 
     private fun notifyWriteResult(success: Boolean, message: String) {

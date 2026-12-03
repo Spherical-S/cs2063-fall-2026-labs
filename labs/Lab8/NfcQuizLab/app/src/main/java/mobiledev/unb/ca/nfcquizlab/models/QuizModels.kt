@@ -16,7 +16,8 @@ enum class QuizCategory(val id: Int, val displayName: String) {
     SCIENCE_AND_NATURE(17, "Science & Nature"),
     ANIMALS(27, "Animals"),
     GEOGRAPHY(22, "Geography"),
-    ENTERTAINMENT_FILM(11, "Entertainment: Film");
+    ENTERTAINMENT_FILM(11, "Entertainment: Film"),
+    CARTOON_AND_ANIMATIONS(32, "Cartoon & Animations");
 
     companion object {
         fun fromId(id: Int?): QuizCategory =

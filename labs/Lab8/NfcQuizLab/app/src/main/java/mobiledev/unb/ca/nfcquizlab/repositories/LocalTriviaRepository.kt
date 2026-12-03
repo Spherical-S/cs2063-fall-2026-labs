@@ -79,7 +79,16 @@ class LocalTriviaRepository : TriviaRepository {
             correct = "False",
             incorrect = listOf("True")
         ),
-
+        // ==========================================
+        // Cartoon (Open Trivia DB ID: 22)
+        // ==========================================
+        RawQuestion(
+            category = QuizCategory.CARTOON_AND_ANIMATIONS,
+            type = QuestionType.TRUE_FALSE,
+            question = "Sadiqs favorite color is green.",
+            correct = "False",
+            incorrect = listOf("True")
+        ),
         // ==========================================
         // Entertainment: Film (Open Trivia DB ID: 11)
         // ==========================================
@@ -109,7 +118,7 @@ class LocalTriviaRepository : TriviaRepository {
         val picked = rawQuestions
             .filter { it.category == category }
             .shuffled()
-            .take(3)
+            .take(4)
             .map { raw ->
                 val orderedAnswers = if (raw.type == QuestionType.TRUE_FALSE) {
                     listOf("True", "False")
