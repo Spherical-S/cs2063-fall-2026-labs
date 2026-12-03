@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Sensor Lab</string>
+    <string name="accelerometer_error">Accelerometer sensor not available.</string>
+    <string name="lbl_tap_to_create_ball">Tap anywhere to create a ball</string>
+    <string name="no_filter_message">Filter: None (Raw Sensor) — Long press to switch</string>
+    <string name="lowpass_filter_message">Filter: Low-Pass (Gravity / Smooth Tilt) — Long press to switch</string>
+    <string name="highpass_filter_message">Mode: Shake to Throw Ball — Long press to switch</string>
+</resources>

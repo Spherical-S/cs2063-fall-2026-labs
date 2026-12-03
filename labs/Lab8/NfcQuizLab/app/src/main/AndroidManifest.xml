@@ -1,0 +1,41 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- TODO 1
+          Declare the NFC permission and optional NFC hardware feature (<uses-feature>) -->
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NfcQuizLab">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- NFC tag wake-up alias (protected against spoofed intents) -->
+        <activity-alias
+            android:name=".NfcLaunchAlias"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:permission="android.permission.DISPATCH_NFC_MESSAGE">
+
+            <!-- TODO 1
+                  Add an <intent-filter> for android.nfc.action.NDEF_DISCOVERED
+                  with category DEFAULT and <data> matching scheme="cs2063" and host="nfcquiz"
+                  so the app only launches when a cs2063://nfcquiz tag is scanned -->
+        </activity-alias>
+
+    </application>
+</manifest>
